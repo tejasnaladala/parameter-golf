@@ -1,0 +1,77 @@
+# Example sweep matrix.
+#
+# Each candidate is a base training script plus environment-variable deltas that
+# change its behavior without editing code. The runner exports the deltas, runs
+# the script under torchrun, and records one seed_<N>.json per seed.
+#
+# This file is a small, runnable-shaped example of the factorial structure: a
+# reproduction baseline plus single-axis variations over the tokenizer, the
+# architecture, the optimizer, and the learning-rate schedule. A real sweep
+# crosses these axes into tens of candidates; the selector promotes the best few
+# to multi-seed confirmation. Point train_script at your own training entry
+# point and set the deltas your script reads.
+#
+# Conventions:
+#   id           unique candidate id, used as the output directory name
+#   train_script path to the training entry point, relative to the repo on the box
+#   deltas       env-var overrides applied for this candidate (optional)
+#   axis         which factor this candidate varies (documentation only)
+#   note         one-line rationale (documentation only)
+
+candidates:
+
+  # --- baseline -------------------------------------------------------------
+  - id: C00_baseline
+    train_script: train_gpt.py
+    deltas: {}
+    axis: baseline
+    note: Reproduction baseline. Validates the harness against a known number.
+
+  # --- tokenizer axis -------------------------------------------------------
+  - id: C01_vocab_16384
+    train_script: train_gpt.py
+    deltas:
+      VOCAB_SIZE: 16384
+    axis: tokenizer
+    note: Larger BPE vocabulary, fewer tokens per byte.
+
+  # --- architecture axis ----------------------------------------------------
+  - id: C02_depth_8
+    train_script: train_gpt.py
+    deltas:
+      NUM_LAYERS: 8
+    axis: architecture
+    note: Deeper, narrower under the same parameter budget.
+
+  - id: C03_heads_6_dim_384
+    train_script: train_gpt.py
+    deltas:
+      MODEL_DIM: 384
+      NUM_HEADS: 6
+      HEAD_DIM: 64
+    axis: architecture
+    note: Narrower model, 6 heads at head_dim 64.
+
+  # --- optimizer axis -------------------------------------------------------
+  - id: C04_beta2_0p95
+    train_script: train_gpt.py
+    deltas:
+      BETA2: 0.95
+    axis: optimizer
+    note: Lower Adam beta2, faster second-moment adaptation.
+
+  - id: C05_qk_gain_5p0
+    train_script: train_gpt.py
+    deltas:
+      QK_GAIN_INIT: 5.0
+    axis: optimizer
+    note: Lower initial per-head query-key scale.
+
+  # --- schedule axis --------------------------------------------------------
+  - id: C06_warmdown_0p85
+    train_script: train_gpt.py
+    deltas:
+      WARMDOWN_FRAC: 0.85
+      MIN_LR: 0.10
+    axis: schedule
+    note: Longer learning-rate warmdown tail.

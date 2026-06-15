@@ -1,0 +1,38 @@
+# Secrets (never commit)
+.env
+.env.*
+*.key
+*api_key*
+credentials.json
+
+# Run outputs and artifacts
+outputs/
+logs/
+runs/
+checkpoints/
+*.tar.gz
+*.tar
+*.zip
+*.bin
+*.lzma
+*.pt
+*.model
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+build/
+dist/
+.venv/
+venv/
+
+# Editor / OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+*.swp
